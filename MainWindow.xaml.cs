@@ -293,7 +293,12 @@ namespace ProgramsHub
         private void CategoryButton_Click(object sender, RoutedEventArgs e)
         {
             Button clicked = (Button)sender;
+            string previousCategory = selectedCategory;
             selectedCategory = Convert.ToString(clicked.Content);
+            if (previousCategory == "Tweaks" &&
+                selectedCategory != "Tweaks" &&
+                !isTweakRunning)
+                StatusText.Text = "Ready";
 
             foreach (Button button in new[]
             {
