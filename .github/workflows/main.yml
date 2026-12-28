@@ -1,9 +1,8 @@
 name: Build and publish release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -15,6 +14,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
 
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
@@ -26,7 +27,7 @@ jobs:
       - name: Package application
         run: |
           $releaseDirectory = Join-Path $env:GITHUB_WORKSPACE 'bin\Release'
-          $packagePath = Join-Path $env:GITHUB_WORKSPACE "ProgramsHub-$env:GITHUB_REF_NAME.zip"
+          $packagePath = Join-Path $env:GITHUB_WORKSPACE "ProgramsHub-${{ github.event.release.tag_name }}.zip"
 
           if (-not (Test-Path (Join-Path $releaseDirectory 'ProgramsHub.exe'))) {
             throw 'The Release build did not produce ProgramsHub.exe.'
@@ -35,21 +36,10 @@ jobs:
           Compress-Archive -Path (Join-Path $releaseDirectory '*') -DestinationPath $packagePath -Force
         shell: pwsh
 
-      - name: Determine release type
-        id: release-type
-        run: |
-          if ($env:GITHUB_REF_NAME -match '-') {
-            "prerelease=true" >> $env:GITHUB_OUTPUT
-          } else {
-            "prerelease=false" >> $env:GITHUB_OUTPUT
-          }
-        shell: pwsh
-
-      - name: Publish GitHub release
+      - name: Publish build to GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: ProgramsHub ${{ github.ref_name }}
-          generate_release_notes: true
-          prerelease: ${{ steps.release-type.outputs.prerelease }}
-          files: ProgramsHub-${{ github.ref_name }}.zip
+          tag_name: ${{ github.event.release.tag_name }}
+          prerelease: ${{ github.event.release.prerelease }}
+          files: ProgramsHub-${{ github.event.release.tag_name }}.zip
           fail_on_unmatched_files: true
