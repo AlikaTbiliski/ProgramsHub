@@ -50,10 +50,10 @@ that a download is from a source you trust before running it. Selecting **Run**
 is an explicit action; ProgramsHub does not silently launch downloaded
 installers.
 
-Tweaks may require a restart and can change security, accessibility, privacy,
-or Windows features. In particular, disabling User Account Control reduces
-Windows protection and can affect Store apps. Review an action and its
-description before confirming it.
+> **⚠️ Most important warning:** Disabling User Account Control reduces
+> Windows protection and can affect Store apps. Review any tweak's description
+> carefully before confirming it; tweaks may also change security,
+> accessibility, privacy, or Windows features and may require a restart.
 
 Clearing downloads only targets files associated with catalog entries in the
 currently selected section. It does not erase unrelated files from the
