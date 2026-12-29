@@ -46,6 +46,7 @@ namespace ProgramsHub
         private const int NvApiGraphicsClockDomain = 0;
         private const int NvApiMemoryClockDomain = 4;
         private static readonly HttpClient Http = CreateHttpClient();
+        private static readonly SemaphoreSlim FileSizeLookupConcurrency = new SemaphoreSlim(4);
 
         private static HttpClient CreateHttpClient()
         {
@@ -3143,6 +3144,7 @@ namespace ProgramsHub
                 (query.Length == 0 || x.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)))
             {
                 visibleItems.Add(item);
+                RequestFileSize(item);
             }
 
             ItemCount.Text = visibleItems.Count + (visibleItems.Count == 1 ? " item" : " items");
@@ -3570,6 +3572,7 @@ namespace ProgramsHub
                         : response.RequestMessage.RequestUri;
                     bool isPortableArchive = IsZipDownload(fileName, responseUri, response);
                     long? contentLength = response.Content.Headers.ContentLength;
+                    item.SetFileSizeBytes(contentLength);
                     using (Stream source = await response.Content.ReadAsStreamAsync())
                     using (FileStream target = new FileStream(
                         temporaryFile, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
@@ -3595,6 +3598,7 @@ namespace ProgramsHub
                     }
 
                     cancellationToken.ThrowIfCancellationRequested();
+                    item.SetFileSizeBytes(new FileInfo(temporaryFile).Length);
                     item.FinishTransfer();
                     if (File.Exists(destination))
                         File.Replace(temporaryFile, destination, null);
@@ -3769,6 +3773,105 @@ namespace ProgramsHub
             return new DownloadResolution(fallbackUri, null, null, null);
         }
 
+        private async void RequestFileSize(ProgramItemViewModel item)
+        {
+            if (item == null || item.Program == null ||
+                !item.TryBeginFileSizeLookup())
+                return;
+
+            ProgramItem program = item.Program;
+            if (program.IsNvidiaDriver || program.IsAmdDriver)
+                return;
+
+            if (string.IsNullOrWhiteSpace(program.DownloadUrl) &&
+                string.IsNullOrWhiteSpace(program.LatestDownloadUrl) &&
+                string.IsNullOrWhiteSpace(program.LatestReleaseRepository) &&
+                string.IsNullOrWhiteSpace(program.LatestReleaseIndexUrl))
+            {
+                item.SetFileSizeUnavailable();
+                return;
+            }
+
+            bool acquiredLookupSlot = false;
+            try
+            {
+                await FileSizeLookupConcurrency.WaitAsync();
+                acquiredLookupSlot = true;
+
+                using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12)))
+                {
+                    DownloadResolution resolution = await ResolveDownloadAsync(
+                        program, timeout.Token);
+                    long? size = resolution.FileSizeBytes;
+                    if (!size.HasValue || size.Value <= 0)
+                        size = await GetRemoteFileSizeAsync(
+                            resolution.DownloadUri, timeout.Token);
+
+                    item.SetFileSizeBytes(size);
+                }
+            }
+            catch (Exception ex) when (
+                ex is HttpRequestException ||
+                ex is IOException ||
+                ex is InvalidOperationException ||
+                ex is ArgumentException ||
+                ex is SerializationException ||
+                ex is OperationCanceledException ||
+                ex is TimeoutException)
+            {
+                item.SetFileSizeUnavailable();
+            }
+            finally
+            {
+                if (acquiredLookupSlot)
+                    FileSizeLookupConcurrency.Release();
+            }
+        }
+
+        private static async Task<long?> GetRemoteFileSizeAsync(
+            Uri fileUri, CancellationToken cancellationToken)
+        {
+            using (var headRequest = new HttpRequestMessage(HttpMethod.Head, fileUri))
+            using (HttpResponseMessage headResponse = await Http.SendAsync(
+                headRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+            {
+                long? contentLength = headResponse.Content.Headers.ContentLength;
+                if (headResponse.IsSuccessStatusCode &&
+                    contentLength.HasValue && contentLength.Value > 0)
+                    return contentLength;
+
+                if (!headResponse.IsSuccessStatusCode &&
+                    headResponse.StatusCode != System.Net.HttpStatusCode.MethodNotAllowed &&
+                    headResponse.StatusCode != System.Net.HttpStatusCode.NotImplemented)
+                    return null;
+            }
+
+            using (var rangeRequest = new HttpRequestMessage(HttpMethod.Get, fileUri))
+            {
+                rangeRequest.Headers.Range =
+                    new System.Net.Http.Headers.RangeHeaderValue(0, 0);
+                using (HttpResponseMessage rangeResponse = await Http.SendAsync(
+                    rangeRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+                {
+                    if (!rangeResponse.IsSuccessStatusCode)
+                        return null;
+
+                    if (rangeResponse.StatusCode ==
+                        System.Net.HttpStatusCode.PartialContent)
+                    {
+                        return rangeResponse.Content.Headers.ContentRange == null
+                            ? null
+                            : rangeResponse.Content.Headers.ContentRange.Length;
+                    }
+
+                    long? contentLength = rangeResponse.Content.Headers.ContentLength;
+                    return contentLength.HasValue && contentLength.Value > 0
+                        ? contentLength
+                        : null;
+                }
+            }
+        }
+
         private static async Task<DownloadResolution> ResolveIndexedReleaseAsync(
             ProgramItem program, Uri fallbackUri, CancellationToken cancellationToken)
         {
@@ -3799,9 +3902,15 @@ namespace ProgramsHub
                         continue;
 
                     Uri assetUri = new Uri(indexUri, assetName);
+                    bool isTorProjectDistribution =
+                        string.Equals(indexUri.Host, "aus1.torproject.org",
+                            StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(assetUri.Host, "dist.torproject.org",
+                            StringComparison.OrdinalIgnoreCase);
                     if (assetUri.Scheme != Uri.UriSchemeHttps ||
-                        !string.Equals(assetUri.Host, indexUri.Host,
-                            StringComparison.OrdinalIgnoreCase))
+                        (!string.Equals(assetUri.Host, indexUri.Host,
+                            StringComparison.OrdinalIgnoreCase) &&
+                         !isTorProjectDistribution))
                         throw new InvalidOperationException(
                             "The selected release asset must use the index's HTTPS host.");
 
@@ -3868,7 +3977,7 @@ namespace ProgramsHub
                                 "The selected GitHub release asset did not use a valid HTTPS URL.");
 
                         return new DownloadResolution(
-                            assetUri, fallbackUri, version, null);
+                            assetUri, fallbackUri, version, null, asset.Size);
                     }
 
                     throw new InvalidOperationException(
@@ -3958,18 +4067,21 @@ namespace ProgramsHub
         private sealed class DownloadResolution
         {
             public DownloadResolution(
-                Uri downloadUri, Uri fallbackUri, string version, string fallbackNotice)
+                Uri downloadUri, Uri fallbackUri, string version, string fallbackNotice,
+                long? fileSizeBytes = null)
             {
                 DownloadUri = downloadUri;
                 FallbackUri = fallbackUri;
                 Version = version;
                 FallbackNotice = fallbackNotice;
+                FileSizeBytes = fileSizeBytes;
             }
 
             public Uri DownloadUri { get; private set; }
             public Uri FallbackUri { get; private set; }
             public string Version { get; private set; }
             public string FallbackNotice { get; set; }
+            public long? FileSizeBytes { get; private set; }
         }
 
         [DataContract]
@@ -3990,6 +4102,9 @@ namespace ProgramsHub
 
             [DataMember(Name = "browser_download_url")]
             public string BrowserDownloadUrl { get; set; }
+
+            [DataMember(Name = "size")]
+            public long Size { get; set; }
         }
 
         private async void ClearDownloads_Click(object sender, RoutedEventArgs e)
@@ -4507,6 +4622,8 @@ namespace ProgramsHub
         private string portableExtractedPath;
         private long downloadedBytes;
         private long? downloadContentLength;
+        private string fileSizeText = "Checking size...";
+        private bool fileSizeLookupStarted;
         private CancellationTokenSource downloadCancellation;
         private readonly SemaphoreSlim downloadPauseGate = new SemaphoreSlim(1, 1);
         private Stopwatch transferStopwatch = new Stopwatch();
@@ -4534,6 +4651,39 @@ namespace ProgramsHub
         public string Name { get; private set; }
         public string Category { get; private set; }
         public string FileName { get; private set; }
+        public string CardInfoText
+        {
+            get { return IsDownloading ? EstimatedTimeText : fileSizeText; }
+        }
+        public Visibility CardInfoVisibility
+        {
+            get
+            {
+                return Program == null || Program.IsNvidiaDriver || Program.IsAmdDriver
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+        }
+        public bool TryBeginFileSizeLookup()
+        {
+            if (fileSizeLookupStarted)
+                return false;
+
+            fileSizeLookupStarted = true;
+            return true;
+        }
+        public void SetFileSizeBytes(long? bytes)
+        {
+            fileSizeText = bytes.HasValue && bytes.Value > 0
+                ? FormatFileSize(bytes.Value)
+                : "Size unavailable";
+            OnPropertyChanged("CardInfoText");
+        }
+        public void SetFileSizeUnavailable(string status = "Size unavailable")
+        {
+            fileSizeText = status;
+            OnPropertyChanged("CardInfoText");
+        }
         public void SetFileName(string value)
         {
             if (string.Equals(FileName, value, StringComparison.Ordinal))
@@ -4605,10 +4755,6 @@ namespace ProgramsHub
                     ? Visibility.Visible
                     : Visibility.Collapsed;
             }
-        }
-        public Visibility EstimatedTimeVisibility
-        {
-            get { return IsDownloading ? Visibility.Visible : Visibility.Collapsed; }
         }
         public string EstimatedTimeText
         {
@@ -4727,7 +4873,8 @@ namespace ProgramsHub
                 OnPropertyChanged("ActionVisibility");
                 OnPropertyChanged("ActionEnabled");
                 OnPropertyChanged("DownloadControlsVisibility");
-                OnPropertyChanged("EstimatedTimeVisibility");
+                OnPropertyChanged("CardInfoVisibility");
+                OnPropertyChanged("CardInfoText");
                 OnPropertyChanged("EstimatedTimeText");
             }
         }
@@ -4784,6 +4931,7 @@ namespace ProgramsHub
             if (!isPaused && !transferStopwatch.IsRunning)
                 transferStopwatch.Start();
             OnPropertyChanged("EstimatedTimeText");
+            OnPropertyChanged("CardInfoText");
         }
 
         public void UpdateDownloadProgress(long bytesRead, long? contentLength)
@@ -4797,6 +4945,7 @@ namespace ProgramsHub
                 Progress = Math.Min(100,
                     downloadedBytes * 100.0 / downloadContentLength.Value);
             OnPropertyChanged("EstimatedTimeText");
+            OnPropertyChanged("CardInfoText");
         }
 
         public void FinishTransfer()
@@ -4833,6 +4982,22 @@ namespace ProgramsHub
             OnPropertyChanged("ActionEnabled");
             OnPropertyChanged("DownloadControlsVisibility");
             OnPropertyChanged("EstimatedTimeText");
+            OnPropertyChanged("CardInfoText");
+        }
+
+        private static string FormatFileSize(long bytes)
+        {
+            string[] units = { "B", "KB", "MB", "GB", "TB" };
+            double size = bytes;
+            int unitIndex = 0;
+            while (size >= 1024 && unitIndex < units.Length - 1)
+            {
+                size /= 1024;
+                unitIndex++;
+            }
+
+            return size.ToString(unitIndex == 0 ? "0" : "0.#",
+                CultureInfo.InvariantCulture) + " " + units[unitIndex];
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
