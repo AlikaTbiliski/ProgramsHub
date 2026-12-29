@@ -60,7 +60,8 @@ namespace ProgramsHub
                     "Automatic driver lookup currently supports NVIDIA GeForce GPUs.");
 
             Match model = Regex.Match(
-                gpuName, @"\b(RTX|GTX|GT|MX)\s*([0-9]{3,4})\b",
+                gpuName,
+                @"\b(?:(?<family>RTX|GTX|GT|MX)\s*(?<number>[0-9]{3,4})|(?<number>[0-9]{3,4})(?<mobile>MX|M))\b",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             if (!model.Success)
                 throw new InvalidOperationException(
@@ -112,7 +113,7 @@ namespace ProgramsHub
                 "&languageCode=1033&beta=0" +
                 (studioDriver ? string.Empty : "&isWHQL=1") +
                 "&dch=1&upCRD=" + (studioDriver ? "1" : "0") +
-                "&qnf=0&sort1=1&numberOfResults=500";
+                "&qnf=0&sort1=1&numberOfResults=20";
             NvidiaDriverLookupResponse response =
                 await GetDriverLookupAsync(query, cancellationToken);
             if (response == null || response.Drivers == null ||
@@ -169,14 +170,14 @@ namespace ProgramsHub
         private static string GetSeriesName(string gpuName, Match model)
         {
             int modelNumber = int.Parse(
-                model.Groups[2].Value, CultureInfo.InvariantCulture);
-            string family = model.Groups[1].Value.ToUpperInvariant();
-            bool isNotebook = family == "MX" ||
+                model.Groups["number"].Value, CultureInfo.InvariantCulture);
+            string family = model.Groups["family"].Value.ToUpperInvariant();
+            bool isNotebook = family == "MX" || model.Groups["mobile"].Success ||
                 gpuName.IndexOf("laptop", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 gpuName.IndexOf("notebook", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 Regex.IsMatch(
                     gpuName,
-                    @"\b" + Regex.Escape(model.Groups[2].Value) + @"M\b",
+                    @"\b" + Regex.Escape(model.Groups["number"].Value) + @"M\b",
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             int generation;
             string seriesPrefix;
@@ -203,7 +204,7 @@ namespace ProgramsHub
                         ? modelNumber / 100
                         : (modelNumber / 100) * 100;
                 bool mobileSeries = isNotebook &&
-                    model.Groups[2].Value.Length == 3 &&
+                    model.Groups["number"].Value.Length == 3 &&
                     generation >= 600 && generation <= 900;
                 seriesPrefix = "GeForce ";
                 if (mobileSeries)

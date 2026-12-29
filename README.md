@@ -70,7 +70,7 @@ and instructions for maintaining the catalogs, see
 ```
 git clone https://github.com/AlikaTbiliski/ProgramsHub.git
 cd ProgramsHub
-dotnet build -c Release
+dotnet build --configuration Release
 ```
 
 After building app, you can find it in ```\Bin\Release```
