@@ -60,7 +60,7 @@ namespace ProgramsHub
                 new ProgramItem("Steam Millennium", "Utilities", "SteamMillennium.exe", "https://github.com/SteamClientHomebrew/Installer/releases/latest/download/MillenniumInstaller-Windows.exe", "utilities/millennium.png"),
                 new ProgramItem("CPU-Z", "Utilities", "CPU-Z.zip", "https://download.cpuid.com/cpu-z/cpu-z_3.01-en.zip", "utilities/cpuz.png"),
                 new ProgramItem("GPU-Z", "Utilities", "GPU-Z.exe", "https://ozone3d.net/dl/dlz/GPU-Z.2.71.0.exe", "utilities/gpuz.png"),
-                new ProgramItem("HWiNFO", "Utilities", "HWiNFO.zip", "https://files06.tchspt.com/down/hwi_870.zip", "utilities/hwinfo.png"),
+                new ProgramItem("HWiNFO", "Utilities", "HWiNFO.zip", "https://3cr0f2.soft-load.eu/b5/3/6/993b6f5929a2d1e8f3e593633feea521/hwi_860.zip", "utilities/hwinfo.png"),
                 new ProgramItem("OCCT", "Utilities", "OCCT.exe", "https://www.ocbase.com/download-bin/edition:Personal/os:Windows", "utilities/occt.png"),
                 new ProgramItem("FurMark", "Utilities", "FurMarkSetup.exe", "https://geeks3d.com/downloads/2025/fm2/2_10_dbc69dd0a08da5ff09169a4fc759ddaa/FurMark_2.10.2_Win64_Setup.exe", "utilities/furmark.png"),
                 new ProgramItem("Nvidia Cleanup Tool", "Utilities", "NvidiaCleanupTool.exe", ""),
