@@ -113,7 +113,7 @@ namespace ProgramsHub
                 "&languageCode=1033&beta=0" +
                 (studioDriver ? string.Empty : "&isWHQL=1") +
                 "&dch=1&upCRD=" + (studioDriver ? "1" : "0") +
-                "&qnf=0&sort1=1&numberOfResults=20";
+                "&qnf=0&sort1=1&numberOfResults=500";
             NvidiaDriverLookupResponse response =
                 await GetDriverLookupAsync(query, cancellationToken);
             if (response == null || response.Drivers == null ||
