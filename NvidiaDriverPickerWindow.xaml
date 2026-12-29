@@ -196,43 +196,74 @@
                          Checked="DriverType_Checked" />
         </StackPanel>
 
-        <ListBox x:Name="DriverList" Grid.Row="3"
-                 Background="Transparent" BorderThickness="0"
-                 Padding="0" SelectionChanged="DriverList_SelectionChanged"
-                 ScrollViewer.VerticalScrollBarVisibility="Auto">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="30" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <CheckBox Grid.Column="0" VerticalAlignment="Center"
-                                  HorizontalAlignment="Left"
-                                  IsChecked="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected, Mode=TwoWay}"
-                                  IsTabStop="False"
-                                  Style="{StaticResource DriverVersionCheckBoxStyle}" />
-                        <StackPanel Grid.Column="1" ToolTip="{Binding FileName}">
-                            <TextBlock Text="{Binding Version, Mode=OneWay}" FontSize="16"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource PrimaryTextBrush}" />
-                            <TextBlock Margin="0,5,0,0"
-                                       Foreground="{DynamicResource SubtleTextBrush}"
-                                       FontSize="11">
-                                <Run Text="{Binding ReleaseDate, Mode=OneWay}" />
-                                <Run Text="  |  " />
-                                <Run Text="{Binding FileSize, Mode=OneWay}" />
-                            </TextBlock>
-                        </StackPanel>
-                        <TextBlock Grid.Column="2" Text="{Binding DriverType, Mode=OneWay}"
-                                   Margin="12,3,0,0" FontSize="10"
-                                   Foreground="{DynamicResource IconAccentTextBrush}"
-                                   VerticalAlignment="Top" />
-                    </Grid>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <Grid Grid.Row="3">
+            <ListBox x:Name="DriverList"
+                     Background="Transparent" BorderThickness="0"
+                     Padding="0" SelectionChanged="DriverList_SelectionChanged"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="30" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Grid.Column="0" VerticalAlignment="Center"
+                                      HorizontalAlignment="Left"
+                                      IsChecked="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsSelected, Mode=TwoWay}"
+                                      IsTabStop="False"
+                                      Style="{StaticResource DriverVersionCheckBoxStyle}" />
+                            <StackPanel Grid.Column="1" ToolTip="{Binding FileName}">
+                                <TextBlock Text="{Binding Version, Mode=OneWay}" FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+                                <TextBlock Margin="0,5,0,0"
+                                           Foreground="{DynamicResource SubtleTextBrush}"
+                                           FontSize="11">
+                                    <Run Text="{Binding ReleaseDate, Mode=OneWay}" />
+                                    <Run Text="  |  " />
+                                    <Run Text="{Binding FileSize, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding DriverType, Mode=OneWay}"
+                                       Margin="12,3,0,0" FontSize="10"
+                                       Foreground="{DynamicResource IconAccentTextBrush}"
+                                       VerticalAlignment="Top" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel x:Name="LoadingIndicator"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        IsHitTestVisible="False" Visibility="Collapsed">
+                <Canvas Width="48" Height="48" RenderTransformOrigin="0.5,0.5">
+                    <Canvas.RenderTransform>
+                        <RotateTransform x:Name="SpinnerRotation" />
+                    </Canvas.RenderTransform>
+                    <Ellipse Canvas.Left="20" Canvas.Top="0" Width="8" Height="8"
+                             Fill="{DynamicResource AccentBrush}" Opacity="1" />
+                    <Ellipse Canvas.Left="34" Canvas.Top="6" Width="8" Height="8"
+                             Fill="{DynamicResource AccentBrush}" Opacity="0.85" />
+                    <Ellipse Canvas.Left="40" Canvas.Top="20" Width="8" Height="8"
+                             Fill="{DynamicResource AccentBrush}" Opacity="0.7" />
+                    <Ellipse Canvas.Left="34" Canvas.Top="34" Width="8" Height="8"
+                             Fill="{DynamicResource AccentBrush}" Opacity="0.55" />
+                    <Ellipse Canvas.Left="20" Canvas.Top="40" Width="8" Height="8"
+                             Fill="{DynamicResource AccentBrush}" Opacity="0.4" />
+                    <Ellipse Canvas.Left="6" Canvas.Top="34" Width="8" Height="8"
+                             Fill="{DynamicResource AccentBrush}" Opacity="0.55" />
+                    <Ellipse Canvas.Left="0" Canvas.Top="20" Width="8" Height="8"
+                             Fill="{DynamicResource AccentBrush}" Opacity="0.7" />
+                    <Ellipse Canvas.Left="6" Canvas.Top="6" Width="8" Height="8"
+                             Fill="{DynamicResource AccentBrush}" Opacity="0.85" />
+                </Canvas>
+                <TextBlock Text="Loading driver versions..."
+                           Margin="0,14,0,0" FontSize="12"
+                           Foreground="{DynamicResource SubtleTextBrush}"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
 
         <Grid Grid.Row="4" Margin="0,16,0,0">
             <Grid.ColumnDefinitions>
