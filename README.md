@@ -67,6 +67,14 @@ and instructions for maintaining the catalogs, see
 
 ## 🛠️ Building app yourself
 ### Before continuing, ensure that you have [.NET SDK](https://dotnet.microsoft.com/en-us/download) installed on your PC
+If your **Winget** works, you can download .NET SDK using it.
+
+```
+winget search Microsoft.DotNet.SDK
+```
+Choose version 
+
+
 ```
 git clone https://github.com/AlikaTbiliski/ProgramsHub.git
 cd ProgramsHub
