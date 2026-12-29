@@ -69,7 +69,7 @@ and instructions for maintaining the catalogs, see
 ### Before continuing, ensure that you have [.NET SDK](https://dotnet.microsoft.com/en-us/download) installed on your PC
 If your **Winget** works, you can download .NET SDK using it.
 
-````
+```
 winget install --id Microsoft.DotNet.SDK.11 --exact
 ```
 
