@@ -1244,14 +1244,15 @@ namespace ProgramsHub
 
         private List<SystemInfoItem> ReadComputerInformation()
         {
-            return new List<SystemInfoItem>
+            var information = new List<SystemInfoItem>
             {
                 ReadCpuInfo(),
                 ReadMotherboardInfo(),
-                ReadMemoryInfo(),
-                ReadGpuInfo(),
-                ReadStorageInfo()
+                ReadMemoryInfo()
             };
+            information.AddRange(ReadGpuInfo());
+            information.Add(ReadStorageInfo());
+            return information;
         }
 
         private SystemInfoItem ReadCpuInfo()
@@ -1414,7 +1415,7 @@ namespace ProgramsHub
             }
         }
 
-        private SystemInfoItem ReadGpuInfo()
+        private List<SystemInfoItem> ReadGpuInfo()
         {
             var adapters = new List<GpuAdapterInfo>();
             string queryError = null;
@@ -1471,12 +1472,20 @@ namespace ProgramsHub
                 .ToList();
 
             if (values.Count > 0)
-                return new SystemInfoItem("GPU", string.Join(Environment.NewLine + Environment.NewLine, values));
+            {
+                var gpuItems = new List<SystemInfoItem>();
+                for (int i = 0; i < values.Count; i++)
+                    gpuItems.Add(new SystemInfoItem("GPU " + i, values[i]));
+                return gpuItems;
+            }
 
-            return new SystemInfoItem("GPU",
-                string.IsNullOrWhiteSpace(queryError)
-                    ? "No display adapters were reported by Windows."
-                    : "Unable to enumerate display adapters: " + queryError);
+            return new List<SystemInfoItem>
+            {
+                new SystemInfoItem("GPU",
+                    string.IsNullOrWhiteSpace(queryError)
+                        ? "No display adapters were reported by Windows."
+                        : "Unable to enumerate display adapters: " + queryError)
+            };
         }
 
         private List<GpuAdapterInfo> ReadDisplayAdaptersFromPnp()

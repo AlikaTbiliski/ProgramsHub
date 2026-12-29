@@ -368,6 +368,8 @@
             <ScrollViewer x:Name="PcInfoPanel" Grid.Row="3"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False"
+                          FocusVisualStyle="{x:Null}"
                           Visibility="Collapsed">
                 <StackPanel>
                     <ItemsControl x:Name="PcInfoItems">
