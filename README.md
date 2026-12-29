@@ -72,7 +72,10 @@ If your **Winget** works, you can download .NET SDK using it.
 ```
 winget search Microsoft.DotNet.SDK
 ```
-Choose version 
+Choose version from 5 to Latest and type version instead of XX
+```
+winget install --id Microsoft.DotNet.SDK.XX --exact
+```
 
 
 ```
