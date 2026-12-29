@@ -66,7 +66,7 @@ and instructions for maintaining the catalogs, see
 [How it works](docs/how-it-works.md).
 
 ## 🛠️ Building app yourself
-### Before continuing ensure that you have [.NET SDK](https://dotnet.microsoft.com/en-us/download) installed on your PC
+### Before continuing, ensure that you have [.NET SDK](https://dotnet.microsoft.com/en-us/download) installed on your PC
 ```
 git clone https://github.com/AlikaTbiliski/ProgramsHub.git
 cd ProgramsHub
