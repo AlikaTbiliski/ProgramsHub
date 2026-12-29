@@ -50,10 +50,10 @@ that a download is from a source you trust before running it. Selecting **Run**
 is an explicit action; ProgramsHub does not silently launch downloaded
 installers.
 
-> **⚠️ Most important warning:** Disabling User Account Control reduces
-> Windows protection and can affect Store apps. Review any tweak's description
-> carefully before confirming it; tweaks may also change security,
-> accessibility, privacy, or Windows features and may require a restart.
+> [!WARNING]
+> Disabling User Account Control reduces windows protection and can affect Store apps.
+> Review any tweak's description carefully before confirming it.
+> Tweaks may also change security, accessibility, privacy or Windows features and may require a restart.
 
 Clearing downloads only targets files associated with catalog entries in the
 currently selected section. It does not erase unrelated files from the
@@ -72,11 +72,12 @@ If your **Winget** works, you can download .NET SDK using it.
 ```
 winget search Microsoft.DotNet.SDK
 ```
-Choose version from 5 to Latest and type version instead of XX
+Choose version from 5 to Latest one and type version instead of XX
 ```
 winget install --id Microsoft.DotNet.SDK.XX --exact
 ```
 
+After getting .NET SDK
 
 ```
 git clone https://github.com/AlikaTbiliski/ProgramsHub.git
