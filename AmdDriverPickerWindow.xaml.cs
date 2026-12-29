@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace ProgramsHub
 {
@@ -78,6 +80,7 @@ namespace ProgramsHub
             RetryButton.IsEnabled = false;
             ConfirmButton.IsEnabled = false;
             DriverList.ItemsSource = null;
+            SetLoadingIndicator(true);
             StatusText.Text = "Loading compatible AMD driver versions...";
             try
             {
@@ -112,12 +115,35 @@ namespace ProgramsHub
             finally
             {
                 isLoading = false;
+                SetLoadingIndicator(false);
                 if (!loadCancellation.IsCancellationRequested)
                 {
                     RetryButton.IsEnabled = true;
                     ConfirmButton.IsEnabled =
                         DriverList.SelectedItem is AmdDriverRelease;
                 }
+            }
+        }
+
+        private void SetLoadingIndicator(bool isVisible)
+        {
+            LoadingIndicator.Visibility = isVisible
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            if (isVisible)
+            {
+                var animation = new DoubleAnimation(
+                    0, 360, new Duration(TimeSpan.FromSeconds(1.2)))
+                {
+                    RepeatBehavior = RepeatBehavior.Forever
+                };
+                SpinnerRotation.BeginAnimation(
+                    RotateTransform.AngleProperty, animation);
+            }
+            else
+            {
+                SpinnerRotation.BeginAnimation(RotateTransform.AngleProperty, null);
+                SpinnerRotation.Angle = 0;
             }
         }
 
