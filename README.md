@@ -72,3 +72,5 @@ git clone https://github.com/AlikaTbiliski/ProgramsHub.git
 cd ProgramsHub
 dotnet build -c Release
 ```
+
+After building app, you can find it in ```\Bin\Release```
