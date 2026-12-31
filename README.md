@@ -3,6 +3,8 @@
 Programs Hub v2 is a Windows desktop application built with Rust, Tauri, Svelte,
 and TypeScript.
 
+The default application window is 1280 x 720 pixels.
+
 ## Development
 
 Prerequisites:

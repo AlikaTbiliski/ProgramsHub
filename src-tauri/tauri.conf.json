@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "Programs Hub v2.0",
-        "width": 1360,
-        "height": 850,
+        "width": 1280,
+        "height": 720,
         "minWidth": 900,
         "minHeight": 620,
         "center": true,
