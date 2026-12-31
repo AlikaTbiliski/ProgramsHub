@@ -18,7 +18,7 @@
     Plus,
     Search,
     Settings,
-    ShieldCheck,
+    Screwdriver,
     Wrench,
     Zap,
     X,
@@ -251,7 +251,7 @@
       </button>
 
       <div class="search-box">
-        <Search size={19} />
+        <Search size={18} strokeWidth={1.8} />
         <input
           bind:value={searchQuery}
           placeholder="Type to search, install, or run... (Ctrl + F)"
@@ -286,7 +286,12 @@
         <button class="icon-action" aria-label="Settings" onclick={() => openPanel("settings")}>
           <Settings size={17} />
         </button>
-        <div class="activation-pill"><ShieldCheck size={14} /> Activation: Active <ChevronDown size={13} /></div>
+        <div class="activation-pill">
+          <KeyRound size={14} strokeWidth={1.8} />
+          <span>Activation: Active</span>
+          <Check size={13} strokeWidth={2.5} />
+          <ChevronDown size={13} />
+        </div>
       </div>
     </header>
 
@@ -301,9 +306,18 @@
             <span class="category-glyph">
                   {#if category.id === "browsers"}<Globe2 size={23} strokeWidth={1.8} />
                   {:else if category.id === "software"}<AppWindow size={23} strokeWidth={1.8} />
-                  {:else if category.id === "utilities"}<Wrench size={23} strokeWidth={1.8} />
+                  {:else if category.id === "utilities"}
+                    <span class="tools-glyph" aria-hidden="true">
+                      <Wrench size={23} strokeWidth={1.8} />
+                      <Screwdriver size={23} strokeWidth={1.8} />
+                    </span>
                   {:else if category.id === "drivers"}<Cpu size={23} strokeWidth={1.8} />
-                  {:else}<Wrench size={23} strokeWidth={1.8} />{/if}
+                  {:else}
+                    <span class="tools-glyph" aria-hidden="true">
+                      <Wrench size={23} strokeWidth={1.8} />
+                      <Screwdriver size={23} strokeWidth={1.8} />
+                    </span>
+                  {/if}
             </span>
             <span class="category-label">{category.label}</span>
                 <span class="category-count">{categoryCount(category.id)}</span>

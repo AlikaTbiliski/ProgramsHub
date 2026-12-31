@@ -51,6 +51,7 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible {
   padding: 28px 32px 130px;
 }
 .topbar {
+  position: relative;
   min-height: 72px;
   display: flex;
   align-items: center;
@@ -81,9 +82,12 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible {
 .brand-copy .brand-version { color: #b6c0d0; font-size: 15px; line-height: 17px; }
 .brand-copy .brand-credit { color: #8792a4; font-size: 10px; line-height: 13px; }
 .search-box {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   min-width: 0;
-  width: min(44vw, 565px);
+  width: min(565px, calc(100vw - 64px));
   flex: 0 1 565px;
   height: 51px;
   display: flex;
@@ -91,18 +95,18 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible {
   gap: 12px;
   padding: 0 15px;
   color: #8f9caf;
-  border: 1px solid rgba(170, 191, 227, .2);
+  border: 1px solid rgba(170, 191, 227, .28);
   border-radius: 12px;
   background: rgba(20, 29, 45, .78);
-  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 10px 35px rgba(0,0,0,.16);
+  box-shadow: inset 0 1px rgba(255,255,255,.055), 0 0 17px rgba(91, 140, 209, .07);
 }
 .search-box:focus-within { border-color: rgba(145, 188, 246, .64); box-shadow: 0 0 0 3px rgba(112, 163, 231, .1); }
-.search-box input { flex: 1; width: 0; color: #e8effb; border: 0; outline: 0; background: transparent; font-size: 13px; }
+.search-box input { flex: 1; width: 0; color: #e8effb; border: 0; outline: 0; background: transparent; font-size: 14px; }
 .search-box input::placeholder { color: #8996aa; }
 .search-filter {
-  flex: 0 0 auto; min-width: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 6px 8px; color: #d4ddec; border: 1px solid rgba(162, 182, 213, .18);
-  border-radius: 7px; background: rgba(118, 143, 180, .1); font-size: 10px; cursor: pointer;
+  flex: 0 0 auto; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 4px 8px; color: #d4ddec; border: 1px solid rgba(162, 182, 213, .24);
+  border-radius: 7px; background: rgba(118, 143, 180, .1); font-size: 11px; cursor: pointer;
 }
 .search-filter:hover { border-color: rgba(162, 203, 255, .5); background: rgba(105, 153, 217, .19); }
 .search-filter-menu {
@@ -136,8 +140,8 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible {
   grid-column: 1 / -1;
   justify-self: end;
   align-self: start;
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 5px 11px; color: #70d69b; border: 1px solid rgba(79, 182, 130, .65);
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 8px; color: #70d69b; border: 1px solid rgba(79, 182, 130, .65);
   border-radius: 7px; background: rgba(24, 79, 58, .2); font-size: 10px;
 }
 .welcome-row { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-top: 45px; }
@@ -173,6 +177,9 @@ h1 span { color: #91bcf5; }
   box-shadow: 0 0 0 3px rgba(126, 176, 244, .1), 0 0 24px rgba(107, 160, 226, .2), inset 0 1px rgba(255,255,255,.12);
 }
 .category-glyph { grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; width: 30px; height: 30px; color: #b5d2fa; font-size: 21px; }
+.tools-glyph { position: relative; width: 24px; height: 24px; display: block; }
+.tools-glyph svg { position: absolute; inset: 0; width: 24px; height: 24px; }
+.tools-glyph svg:last-child { transform: rotate(90deg); }
 .category-label { overflow: hidden; align-self: end; color: inherit; font: 700 12px "Segoe UI Variable", "Segoe UI", sans-serif; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; letter-spacing: .04em; }
 .category-count { align-self: start; padding-top: 3px; color: #9aa7bb; font-size: 11px; }
 .tab-indicator { position: absolute; bottom: -19px; left: 50%; width: 8px; height: 8px; transform: translateX(-50%); border-radius: 50%; background: #accfff; box-shadow: 0 0 13px #8dbbfb; }
@@ -275,7 +282,7 @@ h1 span { color: #91bcf5; }
   .app-frame { padding-right: 28px; padding-left: 28px; }
   .topbar { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 12px 18px; }
   .brand { grid-column: 1; grid-row: 1; }
-  .search-box { grid-column: 2; grid-row: 1; width: 100%; flex: initial; }
+  .search-box { position: relative; top: auto; left: auto; transform: none; grid-column: 2; grid-row: 1; width: 100%; flex: initial; }
   .top-actions { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
   .category-nav { margin-top: 28px; }
 }
