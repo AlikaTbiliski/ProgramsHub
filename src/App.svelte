@@ -290,7 +290,6 @@
           <KeyRound size={14} strokeWidth={1.8} />
           <span>Activation: Active</span>
           <Check size={13} strokeWidth={2.5} />
-          <ChevronDown size={13} />
         </div>
       </div>
     </header>
