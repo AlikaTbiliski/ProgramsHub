@@ -61,7 +61,9 @@ installer names.
 
 Both pickers inherit the main window's selected theme and use the app's normal
 download progress, cancellation, and file replacement behavior after a release
-is selected.
+is selected. AMD downloads include the vendor-site referrer required by its
+driver server; the app rejects HTML responses, incomplete transfers, and files
+without a Windows executable signature before saving the installer.
 
 ## Windows Tweaks
 
@@ -82,6 +84,9 @@ Hardware details are collected from Windows management interfaces, the
 registry, and vendor APIs where applicable. GPU clock and release information
 uses NVIDIA or AMD-specific paths when available. Removable-drive changes
 refresh the removable-drive list without rebuilding the other hardware cards.
+When Windows only identifies an NVIDIA or AMD adapter generically, ProgramsHub
+uses its PCI vendor, device, and subsystem IDs to resolve the model through the
+cached PCI ID database.
 The Export action writes the displayed system summary to `SysInfo.txt` on the
 Desktop.
 

@@ -1468,6 +1468,7 @@ namespace ProgramsHub
                     ? adapter.DeviceId
                     : adapter.Name, StringComparer.OrdinalIgnoreCase)
                 .Select(group => group.First())
+                .Select(ResolveAdapterMarketingName)
                 .Select(adapter => FormatGpuInfo(adapter,
                     ReadGpuClockInfo(adapter.Name, adapter.DeviceId)))
                 .ToList();
@@ -1487,6 +1488,39 @@ namespace ProgramsHub
                         ? "No display adapters were reported by Windows."
                         : "Unable to enumerate display adapters: " + queryError)
             };
+        }
+
+        private static GpuAdapterInfo ResolveAdapterMarketingName(GpuAdapterInfo adapter)
+        {
+            bool isNvidia = IsNvidiaAdapter(adapter.Name, adapter.DeviceId);
+            bool isAmd = IsAmdAdapter(adapter.Name, adapter.DeviceId);
+            if ((!isNvidia && !isAmd) ||
+                (isNvidia && ContainsIgnoreCase(adapter.Name, "GeForce")) ||
+                (isAmd && ContainsIgnoreCase(adapter.Name, "Radeon")))
+                return adapter;
+
+            try
+            {
+                string resolvedName = PciHardwareIdService.ResolveGpuNameAsync(
+                    adapter.DeviceId, CancellationToken.None).GetAwaiter().GetResult();
+                if (!string.IsNullOrWhiteSpace(resolvedName))
+                    return new GpuAdapterInfo(
+                        resolvedName, adapter.DeviceId, adapter.DriverVersion,
+                        adapter.MemoryBytes);
+            }
+            catch (Exception ex) when (
+                ex is HttpRequestException ||
+                ex is IOException ||
+                ex is UnauthorizedAccessException ||
+                ex is InvalidOperationException ||
+                ex is TimeoutException ||
+                ex is OperationCanceledException)
+            {
+                Debug.WriteLine("Could not resolve GPU name from its PCI hardware ID: " +
+                    ex.Message);
+            }
+
+            return adapter;
         }
 
         private List<GpuAdapterInfo> ReadDisplayAdaptersFromPnp()
@@ -3231,7 +3265,28 @@ namespace ProgramsHub
 
             if (item.Program.IsNvidiaDriver)
             {
-                string gpuName = FindNvidiaAdapterName();
+                string gpuName;
+                try
+                {
+                    StatusText.Text = "Identifying NVIDIA GPU hardware...";
+                    gpuName = await FindNvidiaAdapterNameAsync();
+                }
+                catch (Exception ex) when (
+                    ex is HttpRequestException ||
+                    ex is IOException ||
+                    ex is UnauthorizedAccessException ||
+                    ex is InvalidOperationException ||
+                    ex is TimeoutException ||
+                    ex is OperationCanceledException)
+                {
+                    MessageBox.Show(this,
+                        "Could not identify the NVIDIA GPU from its PCI hardware ID:" +
+                        Environment.NewLine + ex.Message,
+                        "NVIDIA GPU identification failed",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
                 if (string.IsNullOrWhiteSpace(gpuName))
                 {
                     MessageBox.Show(this,
@@ -3274,7 +3329,28 @@ namespace ProgramsHub
 
             if (item.Program.IsAmdDriver)
             {
-                string gpuName = FindAmdAdapterName();
+                string gpuName;
+                try
+                {
+                    StatusText.Text = "Identifying AMD GPU hardware...";
+                    gpuName = await FindAmdAdapterNameAsync();
+                }
+                catch (Exception ex) when (
+                    ex is HttpRequestException ||
+                    ex is IOException ||
+                    ex is UnauthorizedAccessException ||
+                    ex is InvalidOperationException ||
+                    ex is TimeoutException ||
+                    ex is OperationCanceledException)
+                {
+                    MessageBox.Show(this,
+                        "Could not identify the AMD GPU from its PCI hardware ID:" +
+                        Environment.NewLine + ex.Message,
+                        "AMD GPU identification failed",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
                 if (string.IsNullOrWhiteSpace(gpuName))
                 {
                     MessageBox.Show(this,
@@ -3329,41 +3405,19 @@ namespace ProgramsHub
             await DownloadProgramAsync(item);
         }
 
-        private string FindNvidiaAdapterName()
+        private Task<string> FindNvidiaAdapterNameAsync()
         {
-            try
-            {
-                using (var searcher = new ManagementObjectSearcher(
-                    "SELECT Name, PNPDeviceID FROM Win32_VideoController"))
-                using (ManagementObjectCollection results = searcher.Get())
-                {
-                    foreach (ManagementObject gpu in results)
-                    using (gpu)
-                    {
-                        string name = Convert.ToString(gpu["Name"]);
-                        string deviceId = Convert.ToString(gpu["PNPDeviceID"]);
-                        if (IsNvidiaAdapter(name, deviceId))
-                            return name;
-                    }
-                }
-            }
-            catch (ManagementException ex)
-            {
-                Debug.WriteLine("Could not query NVIDIA display adapters: " + ex.Message);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                Debug.WriteLine("Could not query NVIDIA display adapters: " + ex.Message);
-            }
-
-            GpuAdapterInfo adapter = ReadDisplayAdaptersFromPnp()
-                .FirstOrDefault(candidate =>
-                    IsNvidiaAdapter(candidate.Name, candidate.DeviceId));
-            return adapter == null ? null : adapter.Name;
+            return FindDriverAdapterNameAsync(true);
         }
 
-        private string FindAmdAdapterName()
+        private Task<string> FindAmdAdapterNameAsync()
         {
+            return FindDriverAdapterNameAsync(false);
+        }
+
+        private async Task<string> FindDriverAdapterNameAsync(bool isNvidia)
+        {
+            var adapters = new List<GpuAdapterInfo>();
             try
             {
                 using (var searcher = new ManagementObjectSearcher(
@@ -3373,26 +3427,49 @@ namespace ProgramsHub
                     foreach (ManagementObject gpu in results)
                     using (gpu)
                     {
-                        string name = Convert.ToString(gpu["Name"]);
-                        string deviceId = Convert.ToString(gpu["PNPDeviceID"]);
-                        if (IsAmdAdapter(name, deviceId))
-                            return name;
+                        adapters.Add(new GpuAdapterInfo(
+                            Convert.ToString(gpu["Name"]),
+                            Convert.ToString(gpu["PNPDeviceID"]),
+                            null, 0));
                     }
                 }
             }
             catch (ManagementException ex)
             {
-                Debug.WriteLine("Could not query AMD display adapters: " + ex.Message);
+                Debug.WriteLine("Could not query display adapters: " + ex.Message);
             }
             catch (UnauthorizedAccessException ex)
             {
-                Debug.WriteLine("Could not query AMD display adapters: " + ex.Message);
+                Debug.WriteLine("Could not query display adapters: " + ex.Message);
             }
 
-            GpuAdapterInfo adapter = ReadDisplayAdaptersFromPnp()
-                .FirstOrDefault(candidate =>
-                    IsAmdAdapter(candidate.Name, candidate.DeviceId));
-            return adapter == null ? null : adapter.Name;
+            adapters.AddRange(ReadDisplayAdaptersFromPnp());
+            Func<GpuAdapterInfo, bool> isVendorAdapter = isNvidia
+                ? new Func<GpuAdapterInfo, bool>(candidate =>
+                    IsNvidiaAdapter(candidate.Name, candidate.DeviceId))
+                : candidate => IsAmdAdapter(candidate.Name, candidate.DeviceId);
+            GpuAdapterInfo adapter = adapters
+                .Where(isVendorAdapter)
+                .OrderByDescending(candidate => isNvidia
+                    ? ContainsIgnoreCase(candidate.Name, "GeForce")
+                    : ContainsIgnoreCase(candidate.Name, "Radeon"))
+                .FirstOrDefault();
+            if (adapter == null)
+                return null;
+
+            if (isNvidia
+                ? ContainsIgnoreCase(adapter.Name, "GeForce")
+                : ContainsIgnoreCase(adapter.Name, "Radeon"))
+                return adapter.Name;
+
+            string resolvedName = await PciHardwareIdService.ResolveGpuNameAsync(
+                adapter.DeviceId, CancellationToken.None);
+            if (string.IsNullOrWhiteSpace(resolvedName))
+                throw new InvalidOperationException(
+                    "Windows reports a generic display adapter. Its PCI hardware ID " +
+                    adapter.DeviceId + " could not be matched to a GPU model.");
+
+            return resolvedName;
         }
 
         private string FindAmdProcessorName()
@@ -3570,6 +3647,16 @@ namespace ProgramsHub
                     Uri responseUri = response.RequestMessage == null
                         ? resolution.DownloadUri
                         : response.RequestMessage.RequestUri;
+                    string contentType = response.Content.Headers.ContentType == null
+                        ? null
+                        : response.Content.Headers.ContentType.MediaType;
+                    if (item.Program.IsAmdDriver &&
+                        string.Equals(contentType, "text/html",
+                            StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException(
+                            "AMD returned a web page instead of the driver installer. " +
+                            "The download was rejected to avoid saving a corrupted file.");
+
                     bool isPortableArchive = IsZipDownload(fileName, responseUri, response);
                     long? contentLength = response.Content.Headers.ContentLength;
                     item.SetFileSizeBytes(contentLength);
@@ -3598,6 +3685,19 @@ namespace ProgramsHub
                     }
 
                     cancellationToken.ThrowIfCancellationRequested();
+                    if (item.Program.IsAmdDriver)
+                    {
+                        long downloadedFileLength = new FileInfo(temporaryFile).Length;
+                        if (contentLength.HasValue &&
+                            downloadedFileLength != contentLength.Value)
+                            throw new InvalidDataException(
+                                "The AMD driver download ended before the complete file was received.");
+                        if (!HasWindowsExecutableSignature(temporaryFile))
+                            throw new InvalidDataException(
+                                "AMD's response was not a valid Windows executable installer. " +
+                                "The download was rejected to avoid saving a corrupted file.");
+                    }
+
                     item.SetFileSizeBytes(new FileInfo(temporaryFile).Length);
                     item.FinishTransfer();
                     if (File.Exists(destination))
@@ -4003,9 +4103,8 @@ namespace ProgramsHub
             bool isFallbackResponse = false;
             try
             {
-                response = await Http.GetAsync(
-                    resolution.DownloadUri, HttpCompletionOption.ResponseHeadersRead,
-                    cancellationToken);
+                response = await SendDownloadRequestAsync(
+                    resolution.DownloadUri, cancellationToken);
             }
             catch (HttpRequestException ex) when (!cancellationToken.IsCancellationRequested)
             {
@@ -4017,9 +4116,8 @@ namespace ProgramsHub
                     "); the configured fallback was used.";
                 StatusText.Text = "Latest download unavailable for " + programName +
                     "; trying the configured fallback...";
-                response = await Http.GetAsync(
-                    resolution.FallbackUri, HttpCompletionOption.ResponseHeadersRead,
-                    cancellationToken);
+                response = await SendDownloadRequestAsync(
+                    resolution.FallbackUri, cancellationToken);
             }
             catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
@@ -4030,9 +4128,8 @@ namespace ProgramsHub
                     "The latest-download endpoint timed out; the configured fallback was used.";
                 StatusText.Text = "Latest download timed out for " + programName +
                     "; trying the configured fallback...";
-                response = await Http.GetAsync(
-                    resolution.FallbackUri, HttpCompletionOption.ResponseHeadersRead,
-                    cancellationToken);
+                response = await SendDownloadRequestAsync(
+                    resolution.FallbackUri, cancellationToken);
                 isFallbackResponse = true;
             }
 
@@ -4048,13 +4145,37 @@ namespace ProgramsHub
                     "; the configured fallback was used.";
                 StatusText.Text = "Latest download unavailable for " + programName +
                     "; trying the configured fallback...";
-                response = await Http.GetAsync(
-                    resolution.FallbackUri, HttpCompletionOption.ResponseHeadersRead,
-                    cancellationToken);
+                response = await SendDownloadRequestAsync(
+                    resolution.FallbackUri, cancellationToken);
                 isFallbackResponse = true;
             }
 
             return response;
+        }
+
+        private static async Task<HttpResponseMessage> SendDownloadRequestAsync(
+            Uri downloadUri, CancellationToken cancellationToken)
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Get, downloadUri))
+            {
+                if (string.Equals(downloadUri.Host, "drivers.amd.com",
+                    StringComparison.OrdinalIgnoreCase))
+                    request.Headers.Referrer = new Uri("https://www.amd.com/");
+
+                return await Http.SendAsync(
+                    request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            }
+        }
+
+        private static bool HasWindowsExecutableSignature(string filePath)
+        {
+            using (var stream = new FileStream(
+                filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                return stream.Length >= 2 &&
+                    stream.ReadByte() == 'M' &&
+                    stream.ReadByte() == 'Z';
+            }
         }
 
         private static bool HasDifferentFallback(DownloadResolution resolution)

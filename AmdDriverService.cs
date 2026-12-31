@@ -124,6 +124,31 @@ namespace ProgramsHub
             if (exactGpuMatches.Count > 0)
                 return ResolveUniqueProductPage(exactGpuMatches, gpuName, false);
 
+            string normalizedGpuName = NormalizeProductName(gpuName);
+            List<Match> hardwareIdMatches = products.Cast<Match>()
+                .Where(product =>
+                {
+                    string title = NormalizeProductName(
+                        product.Groups["title"].Value);
+                    return title.Length > 0 &&
+                        normalizedGpuName.IndexOf(
+                            title, StringComparison.OrdinalIgnoreCase) >= 0;
+                })
+                .OrderByDescending(product =>
+                    NormalizeProductName(product.Groups["title"].Value).Length)
+                .ToList();
+            if (hardwareIdMatches.Count > 0)
+            {
+                int longestTitleLength = NormalizeProductName(
+                    hardwareIdMatches[0].Groups["title"].Value).Length;
+                hardwareIdMatches = hardwareIdMatches
+                    .Where(product => NormalizeProductName(
+                        product.Groups["title"].Value).Length == longestTitleLength)
+                    .ToList();
+                return ResolveUniqueProductPage(
+                    hardwareIdMatches, gpuName, false);
+            }
+
             if (!string.IsNullOrWhiteSpace(processorName))
             {
                 string normalizedProcessor = NormalizeProductName(processorName);

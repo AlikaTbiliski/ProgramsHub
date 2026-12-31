@@ -66,6 +66,7 @@
       <DependentUpon>NvidiaDriverPickerWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="AmdDriverService.cs" />
+    <Compile Include="PciHardwareIdService.cs" />
     <Compile Include="AmdDriverPickerWindow.xaml.cs">
       <DependentUpon>AmdDriverPickerWindow.xaml</DependentUpon>
     </Compile>
