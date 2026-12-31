@@ -1,0 +1,64 @@
+<Application x:Class="ProgramsHub.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <Color x:Key="AccentColor">#5B7CFA</Color>
+        <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+        <SolidColorBrush x:Key="WindowBrush" Color="#F4F6FA" />
+        <SolidColorBrush x:Key="SidebarBrush" Color="#151A27" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1D2535" />
+        <SolidColorBrush x:Key="BodyTextBrush" Color="#242C3B" />
+        <SolidColorBrush x:Key="SearchTextBrush" Color="#283247" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#778197" />
+        <SolidColorBrush x:Key="SubtleTextBrush" Color="#8992A3" />
+        <SolidColorBrush x:Key="PlaceholderTextBrush" Color="#929AAA" />
+        <SolidColorBrush x:Key="BadgeTextBrush" Color="#667085" />
+        <SolidColorBrush x:Key="SidebarMutedBrush" Color="#687287" />
+        <SolidColorBrush x:Key="NavigationTextBrush" Color="#ADB5C6" />
+        <SolidColorBrush x:Key="NavigationHoverBrush" Color="#252C3C" />
+        <SolidColorBrush x:Key="NavigationSelectedBrush" Color="#29375E" />
+        <SolidColorBrush x:Key="NavigationSelectedTextBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="SoftAccentBrush" Color="#EEF1FF" />
+        <SolidColorBrush x:Key="SoftAccentTextBrush" Color="#4B67E8" />
+        <SolidColorBrush x:Key="IconAccentTextBrush" Color="#526FEB" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#E5E9F0" />
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#E8EBF1" />
+        <SolidColorBrush x:Key="SidebarDividerBrush" Color="#303747" />
+        <SolidColorBrush x:Key="SearchIconBrush" Color="#98A1B2" />
+        <SolidColorBrush x:Key="FolderButtonTextBrush" Color="#596579" />
+
+        <SolidColorBrush x:Key="DarkWindowBrush" Color="#111722" />
+        <SolidColorBrush x:Key="DarkSidebarBrush" Color="#151A27" />
+        <SolidColorBrush x:Key="DarkSurfaceBrush" Color="#1C2432" />
+        <SolidColorBrush x:Key="DarkInputBrush" Color="#171E2B" />
+        <SolidColorBrush x:Key="DarkPrimaryTextBrush" Color="#F3F5FA" />
+        <SolidColorBrush x:Key="DarkBodyTextBrush" Color="#E1E6EF" />
+        <SolidColorBrush x:Key="DarkSearchTextBrush" Color="#E1E6EF" />
+        <SolidColorBrush x:Key="DarkMutedBrush" Color="#AAB4C5" />
+        <SolidColorBrush x:Key="DarkSubtleTextBrush" Color="#9AA5B5" />
+        <SolidColorBrush x:Key="DarkPlaceholderTextBrush" Color="#929AAA" />
+        <SolidColorBrush x:Key="DarkBadgeTextBrush" Color="#C3CBD8" />
+        <SolidColorBrush x:Key="DarkSidebarMutedBrush" Color="#929DB2" />
+        <SolidColorBrush x:Key="DarkNavigationTextBrush" Color="#ADB5C6" />
+        <SolidColorBrush x:Key="DarkNavigationHoverBrush" Color="#252C3C" />
+        <SolidColorBrush x:Key="DarkNavigationSelectedBrush" Color="#29375E" />
+        <SolidColorBrush x:Key="DarkNavigationSelectedTextBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="DarkSoftAccentBrush" Color="#2C3551" />
+        <SolidColorBrush x:Key="DarkSoftAccentTextBrush" Color="#B9C6FF" />
+        <SolidColorBrush x:Key="DarkIconAccentTextBrush" Color="#B9C6FF" />
+        <SolidColorBrush x:Key="DarkBorderBrush" Color="#374151" />
+        <SolidColorBrush x:Key="DarkCardBorderBrush" Color="#303A4A" />
+        <SolidColorBrush x:Key="DarkSidebarDividerBrush" Color="#303747" />
+        <SolidColorBrush x:Key="DarkSearchIconBrush" Color="#98A1B2" />
+        <SolidColorBrush x:Key="DarkFolderButtonTextBrush" Color="#C3CBD8" />
+
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+        </Style>
+    </Application.Resources>
+</Application>

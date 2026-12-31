@@ -1,0 +1,159 @@
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A9721978-ABF3-4E67-B53D-5145AA21946B}</ProjectGuid>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>ProgramsHub</RootNamespace>
+    <AssemblyName>ProgramsHub</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <StartupObject>ProgramsHub.App</StartupObject>
+    <WarningLevel>4</WarningLevel>
+    <LangVersion>7.3</LangVersion>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Globalization" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Runtime.InteropServices" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies"
+                      Version="1.0.3" PrivateAssets="All" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="AppCatalog.cs" />
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ProgramItem.cs" />
+    <Compile Include="NvidiaDriverService.cs" />
+    <Compile Include="NvidiaDriverPickerWindow.xaml.cs">
+      <DependentUpon>NvidiaDriverPickerWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="AmdDriverService.cs" />
+    <Compile Include="PciHardwareIdService.cs" />
+    <Compile Include="AmdDriverPickerWindow.xaml.cs">
+      <DependentUpon>AmdDriverPickerWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="TweakCatalog.cs" />
+    <EmbeddedResource Include="assets\Tweaks\Debloat.bat">
+      <LogicalName>ProgramsHub.Tweaks.Debloat.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\Explorer.bat">
+      <LogicalName>ProgramsHub.Tweaks.Explorer.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\MouseKeyboard.bat">
+      <LogicalName>ProgramsHub.Tweaks.MouseKeyboard.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\Settings.bat">
+      <LogicalName>ProgramsHub.Tweaks.Settings.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\ReservedStorage.bat">
+      <LogicalName>ProgramsHub.Tweaks.ReservedStorage.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\DateTime.bat">
+      <LogicalName>ProgramsHub.Tweaks.DateTime.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\DisableGameBar.bat">
+      <LogicalName>ProgramsHub.Tweaks.DisableGameBar.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\DisableNarrator.bat">
+      <LogicalName>ProgramsHub.Tweaks.DisableNarrator.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\DisableUAC.bat">
+      <LogicalName>ProgramsHub.Tweaks.DisableUAC.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\RestoreUAC.bat">
+      <LogicalName>ProgramsHub.Tweaks.RestoreUAC.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\Tweaks\RestoreGameBar.bat">
+      <LogicalName>ProgramsHub.Tweaks.RestoreGameBar.bat</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\OfficeVersions\Office 2019 Pro.xml">
+      <LogicalName>ProgramsHub.OfficeVersions.Office2019Pro.xml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\OfficeVersions\Office 2021 Pro.xml">
+      <LogicalName>ProgramsHub.OfficeVersions.Office2021Pro.xml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\OfficeVersions\Office 2024 Pro.xml">
+      <LogicalName>ProgramsHub.OfficeVersions.Office2024Pro.xml</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\OfficeVersions\Microsoft 365 Enterprise.xml">
+      <LogicalName>ProgramsHub.OfficeVersions.Microsoft365Enterprise.xml</LogicalName>
+    </EmbeddedResource>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="NvidiaDriverPickerWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="AmdDriverPickerWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.WinFX.targets"
+          Condition="Exists('$(MSBuildToolsPath)\Microsoft.WinFX.targets')" />
+  <Import Project="$(MSBuildToolsPath)\Sdks\Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets"
+          Condition="!Exists('$(MSBuildToolsPath)\Microsoft.WinFX.targets') and Exists('$(MSBuildToolsPath)\Sdks\Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets')" />
+  <Target Name="IncludeCatalogIcons"
+          BeforeTargets="PrepareResources;MarkupCompilePass1">
+    <PropertyGroup>
+      <CatalogIconManifest>$(MSBuildProjectDirectory)\obj\$(Configuration)\CatalogIcons.txt</CatalogIconManifest>
+      <CatalogIconChangeFlag>$(MSBuildProjectDirectory)\obj\$(Configuration)\CatalogIconsChanged.txt</CatalogIconChangeFlag>
+    </PropertyGroup>
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\extra\CollectCatalogIcons.ps1&quot; -ProjectRoot &quot;$(MSBuildProjectDirectory)&quot; -CatalogPath &quot;$(MSBuildProjectDirectory)\AppCatalog.cs&quot; -IconDirectory &quot;$(MSBuildProjectDirectory)\assets\icons&quot; -OutputFile &quot;$(CatalogIconManifest)&quot; -ChangeFlagFile &quot;$(CatalogIconChangeFlag)&quot;" />
+    <ReadLinesFromFile File="$(CatalogIconManifest)">
+      <Output TaskParameter="Lines" ItemName="_CatalogIconFiles" />
+    </ReadLinesFromFile>
+    <ReadLinesFromFile File="$(CatalogIconChangeFlag)">
+      <Output TaskParameter="Lines" ItemName="_CatalogIconsChanged" />
+    </ReadLinesFromFile>
+    <Delete Files="$(MSBuildProjectDirectory)\obj\$(Configuration)\$(AssemblyName).g.resources"
+            Condition="'@(_CatalogIconsChanged)' == 'true'" />
+    <ItemGroup>
+      <Resource Include="@(_CatalogIconFiles)">
+        <Link>%(Identity)</Link>
+        <TargetPath>%(Identity)</TargetPath>
+      </Resource>
+    </ItemGroup>
+  </Target>
+</Project>
